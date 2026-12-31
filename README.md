@@ -128,6 +128,22 @@ llama-server \
 | `--reasoning-budget 1500` | Hard cap of about 4 minutes of thinking, so a loop cannot run for an hour. |
 | Sampling | Unsloth's thinking-mode defaults for the smallest quants, which reduce looping. |
 
+## Adapting it to your hardware
+
+The method carries over; the numbers do not. Measure, then size.
+
+1. **Threads:** set `--threads` to your number of physical cores (`lscpu`, "Core(s) per socket").
+2. **Expert cache:** start with `--moe-cache-mib 0`, run `bench/peak_vram.sh`, then set
+   cache = total VRAM − measured peak − 400 MB. Confirm with `bench/peak_vram.sh` again before relying on it.
+3. **More VRAM (8 GB and up):** the cache grows and speed with it. Once the cache is no longer the
+   bottleneck, MTP (`--spec-type draft-mtp --spec-draft-n-max 2`) may start to pay off. Measure both.
+4. **More RAM:** a bigger quant is the main quality gain. Unsloth lists the weights each quant needs
+   with the n-gram table left on disk: UD-IQ2_XXS 11.9 GB, UD-IQ2_XS 13.0, UD-IQ2_S 14.0, UD-IQ2_M 15.1,
+   UD-Q2_K_XL 16.2, UD-IQ3_XXS 17.2 GB. About 2.4 GB of that goes to the GPU; the rest must fit in free
+   RAM with about 2 GB to spare. To switch, change `QUANT` and the checksums in `download.sh` and the
+   model path in `run.sh`.
+5. **Less RAM (12 GB):** Unsloth suggests UD-IQ1_M (10.8 GB). Expect a further drop in accuracy.
+
 ## Gotchas
 
 - **Any `-ot` flag turns off llama.cpp's automatic fitting** (`tensor_buft_overrides already set by user,
