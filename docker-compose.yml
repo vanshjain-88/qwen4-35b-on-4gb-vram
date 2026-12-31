@@ -1,5 +1,5 @@
 # Same configuration as run.sh. Usage:
-#   export LLAMA_API_KEY=$(openssl rand -hex 24)
+#   cp .env.example .env    # then set LLAMA_API_KEY in .env
 #   docker compose up -d
 services:
   qwen4:

@@ -35,7 +35,7 @@ python examples/client.py
 ```
 
 The model name is `qwen4`. A chat page is also served at `http://127.0.0.1:8080`.
-`docker-compose.yml` does the same as `run.sh` if you prefer Compose.
+`docker-compose.yml` does the same as `run.sh` if you prefer Compose: `cp .env.example .env`, fill in the key, then `docker compose up -d`.
 
 ## Why this fits at all
 
