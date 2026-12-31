@@ -23,7 +23,7 @@ Measured in December 2026.
 ```bash
 ./download.sh                                   # 24 GB, checks SHA-256 at the end
 export LLAMA_API_KEY="$(openssl rand -hex 24)"  # keep this; clients need it
-./run.sh                                        # loads in about 2 minutes
+./run.sh                                        # loads in about 2 minutes; stop with: docker rm -f qwen4
 ```
 
 Then point any OpenAI client at it:

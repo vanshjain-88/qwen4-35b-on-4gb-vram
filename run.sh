@@ -10,6 +10,12 @@ BIND="${BIND:-127.0.0.1}"          # set BIND=0.0.0.0 to reach it from other mac
 IMAGE=ghcr.io/ggml-org/llama.cpp:server-cuda12-b13849
 : "${LLAMA_API_KEY:?set LLAMA_API_KEY first, e.g. export LLAMA_API_KEY=\$(openssl rand -hex 24)}"
 
+# Re-running: refuse if it is already up, otherwise replace the old stopped container.
+if [ -n "$(docker ps -q -f name='^qwen4$')" ]; then
+  echo "qwen4 is already running. Stop it with: docker rm -f qwen4"; exit 1
+fi
+docker rm qwen4 >/dev/null 2>&1 || true
+
 docker run -d --name qwen4 --restart unless-stopped \
   --gpus all --user "$(id -u):$(id -g)" \
   --memory 14g --cpus 8 \
