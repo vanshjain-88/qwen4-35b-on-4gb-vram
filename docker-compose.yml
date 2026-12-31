@@ -1,0 +1,72 @@
+# Same configuration as run.sh. Usage:
+#   export LLAMA_API_KEY=$(openssl rand -hex 24)
+#   docker compose up -d
+services:
+  qwen4:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda12-b13849
+    restart: unless-stopped
+    mem_limit: 14g
+    cpus: 8
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      - LLAMA_API_KEY
+    volumes:
+      - ${MODELS_DIR:-./models}:/models:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 240s
+    command:
+      - --model
+      - /models/UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+      - --alias
+      - qwen4
+      # Routed experts in RAM, everything else on the GPU, 512 MiB GPU cache for hot experts.
+      - -ngl
+      - all
+      - --cpu-moe
+      - --moe-cache-mib
+      - "512"
+      - --threads
+      - "4"
+      # N-gram table stays on the SSD and is read on demand.
+      - --load-mode
+      - mmap
+      - --lazy-mode
+      - "on"
+      - -ot
+      - per_layer_token_embd=CPU
+      - --ctx-size
+      - "32768"
+      - --parallel
+      - "1"
+      - --flash-attn
+      - "on"
+      - --cache-type-k
+      - q8_0
+      - --cache-type-v
+      - q8_0
+      - --reasoning-effort
+      - low
+      - --reasoning-budget
+      - "1500"
+      - --temp
+      - "1.0"
+      - --top-p
+      - "0.95"
+      - --top-k
+      - "20"
+      - --min-p
+      - "0.01"
+      - --presence-penalty
+      - "1.5"

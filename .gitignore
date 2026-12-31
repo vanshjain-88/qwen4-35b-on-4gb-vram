@@ -1,0 +1,6 @@
+models/
+*.gguf
+*.gguf_file
+*.aria2
+.env
+__pycache__/
